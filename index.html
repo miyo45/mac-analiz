@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maç Analiz</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 18px;
+    margin-bottom: 18px;
+}
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #22c55e;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.result {
+    display: none;
+    background: #111827;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+
+.percent {
+    font-size: 35px;
+    font-weight: bold;
+    text-align: center;
+    margin: 15px 0;
+}
+
+.note {
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚽ Maç Analiz</h1>
+
+<div class="card">
+    <h2>Canlı Maç Analizi</h2>
+
+    <input id="home" placeholder="Ev sahibi takım">
+
+    <input id="away" placeholder="Deplasman takımı">
+
+    <input id="minute" type="number" placeholder="Dakika">
+
+    <input id="score" placeholder="Skor (örn: 1-0)">
+
+    <input id="shots" type="number" placeholder="Toplam isabetli şut">
+
+    <input id="corners" type="number" placeholder="Toplam korner">
+
+    <button onclick="analyze()">ANALİZ ET</button>
+</div>
+
+<div id="result" class="result">
+    <h2>📊 Analiz Sonucu</h2>
+
+    <div class="percent" id="percentage">--%</div>
+
+    <p id="message" class="note"></p>
+</div>
+
+</div>
+
+<script>
+
+function analyze() {
+
+    let minute = Number(document.getElementById("minute").value);
+    let shots = Number(document.getElementById("shots").value);
+    let corners = Number(document.getElementById("corners").value);
+    let score = document.getElementById("score").value;
+
+    let probability = 45;
+
+    if (minute >= 15 && minute <= 35) {
+        probability += 8;
+    }
+
+    if (shots >= 5) {
+        probability += 10;
+    }
+
+    if (shots >= 8) {
+        probability += 8;
+    }
+
+    if (corners >= 4) {
+        probability += 8;
+    }
+
+    if (corners >= 7) {
+        probability += 6;
+    }
+
+    if (score.includes("1-0") || score.includes("0-1")) {
+        probability += 8;
+    }
+
+    if (probability > 90) {
+        probability = 90;
+    }
+
+    document.getElementById("percentage").innerText =
+        probability + "%";
+
+    document.getElementById("message").innerText =
+        "Bu oran; dakika, skor, isabetli şut ve korner bilgilerine göre oluşturulan ön değerlendirmedir. Gerçek maç sonucu garanti edilemez.";
+
+    document.getElementById("result").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
