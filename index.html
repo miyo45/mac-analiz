@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Maç Analiz</title>
 
 <style>
@@ -22,11 +23,11 @@ body{
 h1{
     text-align:center;
     font-size:32px;
-    margin-bottom:25px;
+    margin:20px 0 30px;
 }
 
 .card{
-    background:#1b2a42;
+    background:#1d2a40;
     border-radius:20px;
     padding:20px;
     margin-bottom:20px;
@@ -35,87 +36,70 @@ h1{
 input{
     width:100%;
     box-sizing:border-box;
-    padding:16px;
-    margin-bottom:12px;
+    padding:18px;
+    margin:8px 0;
     border:0;
     border-radius:12px;
-    font-size:16px;
+    font-size:17px;
 }
 
 button{
     width:100%;
-    padding:16px;
+    padding:18px;
+    margin-top:12px;
     border:0;
     border-radius:12px;
-    background:#20c968;
+    background:#20c963;
     color:white;
     font-size:18px;
     font-weight:bold;
-    margin-top:5px;
 }
 
 button:active{
     transform:scale(.98);
 }
 
-.result{
-    background:#243650;
-    padding:18px;
-    border-radius:15px;
-    margin-top:15px;
+.match{
+    background:#263653;
+    padding:16px;
+    margin:12px 0;
+    border-radius:14px;
 }
 
-.team{
-    font-size:20px;
+.match-title{
+    font-size:18px;
     font-weight:bold;
-    margin-bottom:5px;
 }
 
 .score{
-    font-size:30px;
+    font-size:26px;
     font-weight:bold;
-    text-align:center;
-    margin:10px;
+    margin:8px 0;
 }
 
-.stats{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-    margin-top:15px;
+.live{
+    color:#25e56b;
+    font-weight:bold;
 }
 
-.stat{
-    background:#17263c;
+.analysis{
+    margin-top:10px;
     padding:12px;
+    background:#14223a;
     border-radius:10px;
-    text-align:center;
 }
 
-.probability{
-    margin-top:15px;
-    padding:18px;
+.error{
+    background:#5b1d25;
+    padding:15px;
     border-radius:12px;
-    background:#102f22;
-    text-align:center;
-}
-
-.probability strong{
-    display:block;
-    font-size:35px;
-    margin-top:5px;
 }
 
 .small{
-    color:#b8c4d4;
+    color:#b8c3d6;
     font-size:13px;
     text-align:center;
     margin-top:15px;
-}
-
-.loading{
-    text-align:center;
-    padding:20px;
 }
 </style>
 </head>
@@ -128,29 +112,43 @@ button:active{
 
 <div class="card">
 
-<input id="home" placeholder="Ev sahibi takım">
-
-<input id="away" placeholder="Deplasman takımı">
-
-<input id="minute" type="number" placeholder="Dakika">
-
-<input id="score" placeholder="Skor (ör. 1-0)">
-
-<input id="shots" type="number" placeholder="Toplam isabetli şut">
-
-<input id="corners" type="number" placeholder="Toplam korner">
-
-<button onclick="manualAnalysis()">ANALİZ ET</button>
-
-</div>
-
-<div class="card">
+<h2>Canlı Maçlar</h2>
 
 <button onclick="getLiveMatches()">
 🔄 CANLI MAÇLARI GETİR
 </button>
 
-<div id="matches"></div>
+<div id="matches">
+    <p>Canlı maçları görmek için butona bas.</p>
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>📊 Manuel Maç Analizi</h2>
+
+<input id="minute"
+type="number"
+placeholder="Dakika">
+
+<input id="score"
+placeholder="Skor (ör. 1-0)">
+
+<input id="shots"
+type="number"
+placeholder="Toplam isabetli şut">
+
+<input id="corners"
+type="number"
+placeholder="Toplam korner">
+
+<button onclick="manualAnalysis()">
+ANALİZ ET
+</button>
+
+<div id="result"></div>
 
 </div>
 
@@ -160,73 +158,190 @@ Canlı veriler iSports API üzerinden alınır.
 
 </div>
 
+
 <script>
 
-const API_KEY ="https://api.isportsapi.com/sport/football/livescores?api_key="xYejvD2gHnyzxZ4
+/* =================================================
+   API ANAHTARI
+   ================================================= */
 
-const API_URL =
-"https://api.isportsapi.com/sport/football/livescores?api_key="
-+ API_KEY;
+const API_KEY = ;https://api.isportsapi.com/sport/football/livescores?api_key="xYejvD2gHnyzxZ4
 
 
-/* -----------------------------
-   MANUEL ANALİZ
------------------------------ */
+/* =================================================
+   CANLI MAÇLARI GETİR
+   ================================================= */
 
-function manualAnalysis(){
+async function getLiveMatches(){
 
-    const minute =
-        Number(document.getElementById("minute").value);
+    const box = document.getElementById("matches");
 
-    const score =
-        document.getElementById("score").value;
+    box.innerHTML = "⏳ Canlı maçlar yükleniyor...";
 
-    const shots =
-        Number(document.getElementById("shots").value);
+    try{
 
-    const corners =
-        Number(document.getElementById("corners").value);
+        const url =
+        "https://api.isportsapi.com/sport/football/livescores?api_key="
+        + encodeURIComponent(API_KEY);
 
-    if(!minute || !score){
+        const response = await fetch(url);
 
-        alert("Dakika ve skor bilgilerini gir.");
+        const data = await response.json();
 
-        return;
+        console.log(data);
+
+        if(data.code !== 0){
+
+            box.innerHTML =
+            `<div class="error">
+            ❌ API Hatası: ${data.message || "Bilinmeyen hata"}
+            </div>`;
+
+            return;
+        }
+
+
+        if(!data.data || data.data.length === 0){
+
+            box.innerHTML =
+            "🟡 Bugün veri bulunamadı.";
+
+            return;
+        }
+
+
+        /*
+        iSports:
+        0 = başlamadı
+        1 = ilk yarı
+        2 = devre arası
+        3 = ikinci yarı
+        4 = uzatma
+        5 = penaltı
+        -1 = bitti
+        */
+
+        const liveMatches = data.data.filter(match => {
+
+            return [1,2,3,4,5].includes(
+                Number(match.status)
+            );
+
+        });
+
+
+        if(liveMatches.length === 0){
+
+            box.innerHTML =
+            "🟡 Şu anda devam eden canlı futbol maçı bulunamadı.";
+
+            return;
+        }
+
+
+        box.innerHTML = "";
+
+
+        liveMatches.forEach(match => {
+
+            const home =
+            match.homeName || "Ev sahibi";
+
+            const away =
+            match.awayName || "Deplasman";
+
+            const homeScore =
+            match.homeScore ?? 0;
+
+            const awayScore =
+            match.awayScore ?? 0;
+
+            const minute =
+            match.minute ?? "-";
+
+            const league =
+            match.leagueName || "Lig";
+
+
+            const div =
+            document.createElement("div");
+
+            div.className = "match";
+
+
+            div.innerHTML = `
+
+                <div class="match-title">
+                    ${home} - ${away}
+                </div>
+
+                <div class="small">
+                    ${league}
+                </div>
+
+                <div class="score">
+                    ${homeScore} - ${awayScore}
+                </div>
+
+                <div class="live">
+                    🔴 CANLI • ${minute}'
+                </div>
+
+                <button onclick="analyzeLive(
+                    ${minute},
+                    ${homeScore},
+                    ${awayScore},
+                    ${match.homeCorner ?? 0},
+                    ${match.awayCorner ?? 0}
+                )">
+                    📊 2. GOL ANALİZİ
+                </button>
+
+                <div id="analysis-${match.matchId}"
+                     class="analysis"></div>
+            `;
+
+            box.appendChild(div);
+
+        });
+
     }
 
-    const probability =
-        calculateProbability(
-            minute,
-            score,
-            shots,
-            corners
-        );
+    catch(error){
 
-    alert(
-        "2. GOL İHTİMALİ: "
-        + probability
-        + "%"
-    );
+        console.error(error);
+
+        box.innerHTML =
+        `<div class="error">
+        ❌ Bağlantı hatası.<br><br>
+        ${error.message}
+        </div>`;
+    }
+
 }
 
 
-/* -----------------------------
-   OLASILIK HESAPLAMA
------------------------------ */
+/* =================================================
+   CANLI MAÇ ANALİZİ
+   ================================================= */
 
-function calculateProbability(
+function analyzeLive(
     minute,
-    score,
-    shots,
-    corners
+    homeScore,
+    awayScore,
+    homeCorner,
+    awayCorner
 ){
+
+    const totalGoals =
+    Number(homeScore) + Number(awayScore);
+
+    const totalCorners =
+    Number(homeCorner) + Number(awayCorner);
+
 
     let probability = 35;
 
-    /*
-       Maçın dakikasına göre
-       temel olasılık
-    */
 
     if(minute >= 15) probability += 5;
     if(minute >= 25) probability += 5;
@@ -235,9 +350,128 @@ function calculateProbability(
     if(minute >= 60) probability += 8;
     if(minute >= 70) probability += 10;
 
-    /*
-       İsabetli şut
-    */
 
-    if(shots >= 3) probability += 5;
-    if(shots >= 5) probability += 
+    if(totalGoals >= 1)
+        probability += 10;
+
+
+    if(totalCorners >= 3)
+        probability += 5;
+
+    if(totalCorners >= 5)
+        probability += 5;
+
+
+    if(probability > 95)
+        probability = 95;
+
+
+    alert(
+        "2. GOL İHTİMALİ: %" +
+        probability
+    );
+}
+
+
+/* =================================================
+   MANUEL ANALİZ
+   ================================================= */
+
+function manualAnalysis(){
+
+    const minute =
+    Number(document.getElementById("minute").value);
+
+    const score =
+    document.getElementById("score").value;
+
+    const shots =
+    Number(document.getElementById("shots").value);
+
+    const corners =
+    Number(document.getElementById("corners").value);
+
+
+    if(!minute || !score){
+
+        alert(
+        "Lütfen dakika ve skor bilgilerini gir."
+        );
+
+        return;
+    }
+
+
+    let probability = 35;
+
+
+    if(minute >= 15)
+        probability += 5;
+
+    if(minute >= 25)
+        probability += 5;
+
+    if(minute >= 35)
+        probability += 5;
+
+    if(minute >= 45)
+        probability += 5;
+
+    if(minute >= 60)
+        probability += 8;
+
+    if(minute >= 70)
+        probability += 10;
+
+
+    if(shots >= 3)
+        probability += 5;
+
+    if(shots >= 5)
+        probability += 5;
+
+    if(corners >= 3)
+        probability += 5;
+
+    if(corners >= 5)
+        probability += 5;
+
+
+    if(probability > 95)
+        probability = 95;
+
+
+    document.getElementById("result").innerHTML = `
+
+        <div class="analysis">
+
+        <h3>📊 Analiz Sonucu</h3>
+
+        <p>
+        ⏱️ Dakika: ${minute}
+        </p>
+
+        <p>
+        ⚽ Skor: ${score}
+        </p>
+
+        <p>
+        🎯 İsabetli şut: ${shots}
+        </p>
+
+        <p>
+        🚩 Korner: ${corners}
+        </p>
+
+        <h2>
+        2. GOL İHTİMALİ: %${probability}
+        </h2>
+
+        </div>
+    `;
+}
+
+</script>
+
+</body>
+</html>
